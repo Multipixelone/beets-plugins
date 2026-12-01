@@ -15,11 +15,15 @@ class WorkerSignalTests(unittest.TestCase):
         # Exercise main's signal registration and actual process/store path,
         # with slow fake inference rather than expensive model dependencies.
         script = '''
-import sys, time
+import sys, threading, time
 from unittest.mock import patch
 from beets_embed.worker import main
+# Count started preparations so the dump cannot race the prefetch thread's
+# wake-up: "ready" is only printed once the next track is being prepared.
+started = threading.Semaphore(0)
 class Prepared:
     def __init__(self, *args):
+        started.release()
         time.sleep(2)
     def close(self):
         pass
@@ -29,6 +33,9 @@ class Engine:
     def configure_threads(self):
         pass
     def style(self, *args):
+        # One release came from this track; wait for the prefetched one.
+        started.acquire(timeout=10)
+        started.acquire(timeout=10)
         print("ready", flush=True)
         time.sleep(2)
         return [1], [0], {}, 1
