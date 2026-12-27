@@ -30,8 +30,16 @@
     flake-utils.lib.eachDefaultSystem (
       system:
       let
-        # use git commit as version (i don't like this impl but i'll be brave)
-        version = toString (self.shortRev or self.dirtyShortRev or self.lastModified or "unknown");
+        # nixpkgs-style version for inputs that track a branch: `release` is the
+        # last upstream tag before the locked commit, or "0" if there is none.
+        unstableVersion = release: input:
+          let
+            date = builtins.substring 0 8 input.lastModifiedDate;
+            year = builtins.substring 0 4 date;
+            month = builtins.substring 4 2 date;
+            day = builtins.substring 6 2 date;
+          in
+          "${release}-unstable-${year}-${month}-${day}";
         pkgs = nixpkgs.legacyPackages.${system};
         # python definitions & modules
         beets = (pkgs.python3Packages.beets.override {
@@ -41,9 +49,9 @@
           ];
         }).overrideAttrs (prev: {
           src = beets-src;
-          version = beets-src.shortRev or beets-src.lastModified or "unknown";
+          # Keep in sync with the tag in inputs.beets-src.url.
+          version = "2.14.1";
           dontCheckRuntimeDeps = true;
-          dontCheckPythonMetadata = true;
           nativeBuildInputs = prev.nativeBuildInputs ++ [ pkgs.python3Packages.hatchling ];
           # Keep upstream checks enabled, but align nixpkgs' static plugin
           # expectation with beets-src HEAD adding the `tidal` plugin.
@@ -56,7 +64,10 @@
 
         # packages
         # tcp = pkgs.callPackage ./plugins/tcp.nix { inherit beets pythonPackages; };
-        stylize = pkgs.callPackage ./plugins/stylize.nix { inherit beets-stylize beets pythonPackages; };
+        stylize = pkgs.callPackage ./plugins/stylize.nix {
+          inherit beets-stylize beets pythonPackages;
+          version = unstableVersion "1.2.1" beets-stylize;
+        };
         savedformats = pkgs.callPackage ./plugins/savedformats.nix { inherit beets pythonPackages; };
         xtractor-gaia = pkgs.callPackage ./plugins/xtractor/gaia.nix { };
         xtractor-essentia = pkgs.callPackage ./plugins/xtractor/essentia { gaia = xtractor-gaia; };
@@ -74,8 +85,11 @@
         };
         yearfixer = pkgs.callPackage ./plugins/yearfixer.nix { inherit beets pythonPackages; };
         autofix = pkgs.callPackage ./plugins/autofix.nix { inherit beets pythonPackages; };
-        userrating = pkgs.callPackage ./plugins/userrating { inherit beets pythonPackages version; };
-        plexsync = pkgs.callPackage ./plugins/plexsync { inherit beets-plexsync beets pythonPackages; };
+        userrating = pkgs.callPackage ./plugins/userrating { inherit beets pythonPackages; };
+        plexsync = pkgs.callPackage ./plugins/plexsync {
+          inherit beets-plexsync beets pythonPackages;
+          version = unstableVersion "0" beets-plexsync;
+        };
         harmony = pkgs.callPackage ./plugins/harmony { inherit beets pythonPackages; };
         embed-models = pkgs.callPackage ./plugins/embed/models.nix { };
         embed-worker = pkgs.callPackage ./plugins/embed/runtime.nix { models = embed-models; };

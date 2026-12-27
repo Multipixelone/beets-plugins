@@ -19,7 +19,7 @@ pythonPackages.buildPythonApplication rec {
   build-system = [
     pythonPackages.setuptools
   ];
-  version = "0.4.2";
+  version = "0.4.2-unstable-2026-07-22";
 
   # PyPI 0.4.2 predates beets' library-relative paths; master fixes resolution.
   src = fetchFromGitHub {

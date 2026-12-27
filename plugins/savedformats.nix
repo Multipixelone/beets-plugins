@@ -4,9 +4,9 @@
   beets,
   pythonPackages,
 }:
-pythonPackages.buildPythonPackage rec {
+pythonPackages.buildPythonPackage {
   pname = "beets-savedformats";
-  version = "776bb16cbb8a161d8ba8651537d172ac9347c4ef";
+  version = "0.4.0-unstable-2025-05-08";
   pyproject = true;
   doCheck = false;
   pytestCheckHook = false;
@@ -17,7 +17,7 @@ pythonPackages.buildPythonPackage rec {
   src = fetchFromGitHub {
     repo = "beets-kergoth";
     owner = "kergoth";
-    rev = version;
+    rev = "776bb16cbb8a161d8ba8651537d172ac9347c4ef";
     hash = "sha256-Kv5OzYSORUzMCHtsGgVhqLQPhkdjfwovh4HVOe8TeGs=";
   };
 

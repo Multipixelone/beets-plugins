@@ -4,16 +4,14 @@
   beets-plexsync,
   python3Packages,
   pythonPackages,
+  version,
 }:
 python3Packages.buildPythonPackage rec {
   pname = "beets-plexsync";
-  version = beets-plexsync.rev;
+  inherit version;
   pyproject = true;
   doCheck = false;
   pytestCheckHook = false;
-  # version is a git shortrev, not a valid PEP 440 version, so it will
-  # never match the dist-info version from upstream's pyproject.toml.
-  dontCheckPythonMetadata = true;
 
   src = beets-plexsync;
 

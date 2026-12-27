@@ -3,11 +3,10 @@
   beets,
   python3Packages,
   pythonPackages,
-  version,
 }:
-python3Packages.buildPythonApplication rec {
-  inherit version;
+python3Packages.buildPythonApplication {
   pname = "beets-userrating";
+  version = "0.0.1";
   pyproject = true;
   doCheck = false;
   pytestCheckHook = false;

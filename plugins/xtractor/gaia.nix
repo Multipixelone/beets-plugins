@@ -12,7 +12,7 @@
 }:
 stdenv.mkDerivation {
   pname = "gaia";
-  version = "2.4.6-unstable";
+  version = "2.4.6-unstable-2022-12-19";
 
   src = fetchFromGitHub {
     owner = "MTG";

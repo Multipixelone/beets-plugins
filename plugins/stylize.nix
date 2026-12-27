@@ -4,9 +4,10 @@
   beets-stylize,
   python3Packages,
   pythonPackages,
+  version,
 }:
 python3Packages.buildPythonApplication {
-  version = beets-stylize.rev;
+  inherit version;
   pname = "beets-stylize";
 
   pyproject = true;
